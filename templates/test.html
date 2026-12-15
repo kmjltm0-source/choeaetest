@@ -1,23 +1,53 @@
 {% extends "base.html" %}
+{% from "_cards.html" import card, rank_list %}
 {% block title %}{{ t.title }} — {{ site_name }}{% endblock %}
 {% block og_title %}{{ t.title }} — {{ site_name }}{% endblock %}
 {% block og_desc %}{{ t.description }}{% endblock %}
 {% block content %}
-<article class="test-detail">
-  <p class="eyebrow">{{ t.category }}</p>
-  <h1>{{ t.title }}</h1>
-  <p class="desc">{{ t.description }}</p>
-  <p class="meta">작성자 {{ t.author }} · 조회 {{ t.views }} · 결과 {{ result_count }}가지 · 댓글 {{ comment_count }}개</p>
+<p class="breadcrumb"><a href="{{ url_for('main.home') }}">🏠 홈</a> › <a href="{{ url_for('main.category_list', category=t.category) }}">{{ t.category }}</a> › {{ t.title }}</p>
 
-  <form action="{{ url_for('main.play', test_id=t.id) }}" method="post" class="play-form">
+<article class="test-detail">
+  <div class="cover g{{ t.grad }}">
+    <span class="cover-emoji">{{ t.emoji }}</span>
+    <span class="cover-cat">{{ t.category }}</span>
+    <span class="cover-badge">🎲 결과 {{ result_count }}가지</span>
+  </div>
+  <div class="test-head">
+    <p class="eyebrow">{{ t.category }} · 작성자 {{ t.author }}</p>
+    <h1>{{ t.title }}</h1>
+    <p class="desc big">{{ t.description }}</p>
+    <div class="chips">
+      <span>👀 조회 {{ t.views }}</span>
+      <span>🎲 결과 {{ result_count }}가지</span>
+      <span>💬 댓글 {{ comment_count }}개</span>
+      <span>👍 좋아요 {{ t.likes }}</span>
+      <span>⏱️ 10초면 끝</span>
+      <span>🔓 로그인 없음</span>
+    </div>
+  </div>
+
+  <form action="{{ url_for('main.play', test_id=t.id) }}" method="post" class="play-form big">
     <input type="text" name="name" placeholder="본인 이름을 넣어봐" maxlength="20" required value="{{ played_name or '' }}">
-    <button type="submit">결과 보기</button>
+    <button type="submit">{% if played_result %}🔀 다시 뽑기{% else %}결과 보기 →{% endif %}</button>
   </form>
+  <p class="meta center">이름만 넣으면 바로 결과 · 결과는 재미로만 봐줘</p>
 
   {% if played_result %}
-  <div class="result-box">
-    <p class="eyebrow">{{ played_name }}님의 결과</p>
+  <div class="result-box" id="result">
+    <p class="eyebrow">🎉 {{ played_name }}님의 결과</p>
+    <div class="score-ring"><b>{{ extras.score }}</b><span>점</span></div>
     <p class="result-text">{{ played_result }}</p>
+    <div class="tags">{% for tag in extras.tags %}<span>{{ tag }}</span>{% endfor %}</div>
+    <div class="meters">
+      {% for label, value in extras.meters %}
+      <div class="meter"><span>{{ label }}</span><div class="bar"><i style="width:{{ value if value <= 100 else 100 }}%"></i></div><b>{{ value }}%</b></div>
+      {% endfor %}
+    </div>
+    <div class="lucky">
+      <div><span>🎨 행운의 색</span><b>{{ extras.lucky_color }}</b></div>
+      <div><span>🍀 행운 아이템</span><b>{{ extras.lucky_item }}</b></div>
+      <div><span>⏰ 행운 시간</span><b>{{ extras.lucky_time }}</b></div>
+    </div>
     <div class="share">
       <button type="button" onclick="navigator.clipboard.writeText(location.href); alert('링크를 복사했어요!')">🔗 링크 복사</button>
       <a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ (t.title ~ ' — ' ~ played_result) | urlencode }}&url={{ request.url | urlencode }}">𝕏 공유</a>
@@ -25,37 +55,39 @@
       <button type="button" id="kakao-share">💬 카카오톡 공유</button>
       <button type="button" id="save-result">🖼 결과 이미지 저장</button>
     </div>
+    <p class="meta">📸 결과 이미지 저장해서 덕친한테 보내봐. 친구 이름 넣으면 또 다른 결과!</p>
+  </div>
+  {% else %}
+  <div class="teaser">
+    <h3>👀 결과는 이런 식으로 나와</h3>
+    <div class="teaser-grid">
+      <div><span>🎉</span><b>결과 문구</b><p>이름이 들어간 캡처각 한 줄</p></div>
+      <div><span>💯</span><b>점수·수치</b><p>설렘 지수, 캡처각, 성덕 확률</p></div>
+      <div><span>🍀</span><b>행운 정보</b><p>행운의 색·아이템·시간까지</p></div>
+      <div><span>📸</span><b>이미지 저장</b><p>결과 카드로 저장해서 공유</p></div>
+    </div>
   </div>
   {% endif %}
 
   <div class="vote">
-    <form action="{{ url_for('main.vote', test_id=t.id) }}" method="post" style="display:inline">
-      <input type="hidden" name="kind" value="like">
-      <button type="submit">👍 좋아요 {{ t.likes }}</button>
+    <form action="{{ url_for('main.vote', test_id=t.id) }}" method="post">
+      <input type="hidden" name="kind" value="like"><button type="submit">👍 좋아요 {{ t.likes }}</button>
     </form>
-    <form action="{{ url_for('main.vote', test_id=t.id) }}" method="post" style="display:inline">
-      <input type="hidden" name="kind" value="dislike">
-      <button type="submit">👎 별로예요 {{ t.dislikes }}</button>
+    <form action="{{ url_for('main.vote', test_id=t.id) }}" method="post">
+      <input type="hidden" name="kind" value="dislike"><button type="submit">👎 별로예요 {{ t.dislikes }}</button>
     </form>
+    <a class="vote-link" href="{{ url_for('main.create') }}">✏️ 나도 테스트 만들기</a>
   </div>
 
-  <div class="ad-slot">
-    {% if adsense %}
-      <!-- AdSense 승인 후 여기에 광고 코드 삽입 -->
-      <ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="RESULT" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    {% else %}
-      <span>광고 자리 (AdSense 승인 후 광고가 표시됩니다)</span>
-    {% endif %}
-  </div>
+  {% if adsense %}<div class="ad-slot"><ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="RESULT" data-ad-format="auto" data-full-width-responsive="true"></ins></div>{% endif %}
 
   <section class="comments">
     <h2>💬 댓글 {{ comment_count }}개</h2>
+    <p class="meta">결과 자랑해봐. 다른 사람 결과 구경하는 재미도 있어.</p>
     <form action="{{ url_for('main.comment', test_id=t.id) }}" method="post" class="comment-form">
       <div class="row">
         <input type="text" name="nickname" placeholder="닉네임" maxlength="20">
-        <select name="animal">
-          {% for a in animals %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
-        </select>
+        <select name="animal">{% for a in animals %}<option value="{{ a }}">{{ a }}</option>{% endfor %}</select>
       </div>
       <textarea name="body" rows="3" maxlength="200" placeholder="댓글을 입력해봐 (200자까지). 욕설·개인정보는 지워질 수 있어요." required></textarea>
       <button type="submit">댓글 달기</button>
@@ -63,25 +95,37 @@
     <ul class="comment-list">
       {% for c in comments %}
       <li>
-        <strong>{{ c.animal }} {{ c.nickname }}</strong>
-        <span class="meta">{{ c.created_at }}</span>
+        <div class="comment-head"><span class="avatar">{{ c.animal[:1] }}</span><strong>{{ c.animal }} {{ c.nickname }}</strong><span class="meta">{{ c.created_at }}</span></div>
         <p>{{ c.body }}</p>
         <form action="{{ url_for('main.report') }}" method="post" style="display:inline">
-          <input type="hidden" name="target_type" value="comment">
-          <input type="hidden" name="target_id" value="{{ c.id }}">
+          <input type="hidden" name="target_type" value="comment"><input type="hidden" name="target_id" value="{{ c.id }}">
           <button type="submit" class="mini">신고</button>
         </form>
       </li>
-      {% else %}
-      <li>아직 댓글이 없습니다. 첫 댓글을 달아봐!</li>
-      {% endfor %}
+      {% else %}<li class="empty">아직 댓글이 없습니다. 첫 댓글을 달아봐!</li>{% endfor %}
     </ul>
   </section>
 </article>
 
+<section class="section">
+  <div class="section-head"><div><h2>💜 이 테스트랑 같이 하면 좋은 테스트</h2><p class="meta">같은 카테고리 + 인기 테스트를 모아봤어</p></div></div>
+  <div class="card-grid">{% for r in related %}{{ card(r) }}{% endfor %}</div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>🔥 지금 뜨는 인기 테스트</h2><p class="meta">많이 한 테스트부터 해봐</p></div></div>
+  {{ rank_list(popular) }}
+</section>
+
+<section class="cta-band">
+  <div><h2>✏️ 내 최애 전용 테스트 만들어볼래?</h2><p>결과 문구 10개만 적으면 로그인 없이 바로 만들 수 있어.</p></div>
+  <a class="cta-btn" href="{{ url_for('main.create') }}">테스트 만들러 가기 →</a>
+</section>
+
 {% if played_result %}<script>
 (function(){
-  var title={{ t.title|tojson }}, result={{ played_result|tojson }}, name={{ played_name|tojson }};
+  var title={{ t.title|tojson }}, result={{ played_result|tojson }}, name={{ played_name|tojson }}, score={{ extras.score|tojson }};
+  var el=document.getElementById('result'); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); }
   var kakaoBtn=document.getElementById('kakao-share');
   if(kakaoBtn){ kakaoBtn.onclick=function(){
     var text=title+' — '+result;
@@ -99,12 +143,13 @@
     var c=document.createElement('canvas'); c.width=1080; c.height=1350;
     var x=c.getContext('2d'); var g=x.createLinearGradient(0,0,0,1350);
     g.addColorStop(0,'#ffb6d5'); g.addColorStop(1,'#a855f7'); x.fillStyle=g; x.fillRect(0,0,1080,1350);
-    x.fillStyle='#fff'; x.textAlign='center';
+    x.fillStyle='rgba(255,255,255,.92)'; x.beginPath(); x.roundRect(70,70,940,1210,48); x.fill();
+    x.fillStyle='#24162e'; x.textAlign='center';
     function wrap(text,y,size,weight){ x.font=weight+' '+size+'px sans-serif'; var words=text.split(' '),line='',lines=[];
-      words.forEach(function(w){ if(x.measureText(line+w).width>880){lines.push(line);line=w+' ';}else line+=w+' '; }); lines.push(line);
+      words.forEach(function(w){ if(x.measureText(line+w).width>800){lines.push(line);line=w+' ';}else line+=w+' '; }); lines.push(line);
       lines.forEach(function(l){ x.fillText(l,540,y); y+=size*1.4; }); return y; }
-    var y=wrap(title,260,64,'bold'); y=wrap(name+'님의 결과',y+60,52,'normal'); y=wrap(result,y+80,72,'bold');
-    x.font='44px sans-serif'; x.fillText('💜 최애테스트 choeaetest.cv',540,1240);
+    var y=wrap(title,240,58,'bold'); y=wrap(name+'님의 결과 · '+score+'점',y+50,50,'normal'); y=wrap(result,y+80,66,'bold');
+    x.font='44px sans-serif'; x.fillStyle='#c2185b'; x.fillText('💜 최애테스트 choeaetest.cv',540,1180);
     var a=document.createElement('a'); a.download='choeaetest-result.png'; a.href=c.toDataURL('image/png'); a.click();
   }; }
 })();

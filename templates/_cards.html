@@ -1,0 +1,35 @@
+{% macro card(t) %}
+<article class="card">
+  <a class="thumb g{{ t.grad }}" href="{{ url_for('main.test_detail', test_id=t.id) }}" aria-label="{{ t.title }}">
+    <span class="thumb-emoji">{{ t.emoji }}</span>
+    <span class="thumb-cat">{{ t.category }}</span>
+    <span class="thumb-play">▶ 시작하기</span>
+  </a>
+  <div class="card-body">
+    <h3><a href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a></h3>
+    <p class="desc">{{ t.description }}</p>
+    <p class="meta">👀 {{ t.views }} · 👍 {{ t.likes }} · 🎲 결과 {{ t.result_count }}가지{% if t.comment_count %} · 💬 {{ t.comment_count }}{% endif %}</p>
+    <form action="{{ url_for('main.play', test_id=t.id) }}" method="post" class="mini-play">
+      <input type="text" name="name" placeholder="이름 넣고 바로 결과" maxlength="20" required>
+      <button type="submit">보기</button>
+    </form>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro rank_list(tests) %}
+<ol class="rank">
+  {% for t in tests %}
+  <li>
+    <a class="rank-thumb g{{ t.grad }}" href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.emoji }}</a>
+    <div class="rank-main">
+      <a class="rank-title" href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a>
+      <span class="meta">{{ t.category }} · 👀 {{ t.views }}{% if t.views24 %} · 24시간 {{ t.views24 }}{% endif %} · 👍 {{ t.likes }}</span>
+    </div>
+    <a class="rank-go" href="{{ url_for('main.test_detail', test_id=t.id) }}">하기 →</a>
+  </li>
+  {% else %}
+  <li class="empty">아직 테스트가 없습니다.</li>
+  {% endfor %}
+</ol>
+{% endmacro %}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ site_name }} — 최애·아이돌 테스트{% endblock %}</title>
-<meta name="description" content="{% block og_desc %}이름만 넣으면 바로 결과! 최애·아이돌 테스트 모음{% endblock %}">
+<meta name="description" content="{% block og_desc %}이름만 넣으면 바로 결과! 에겐·테토, 궁합, 운세, 덕질 유형까지 최애·아이돌 테스트 모음{% endblock %}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site_name }}">
 <meta property="og:title" content="{% block og_title %}{{ site_name }} — 최애·아이돌 테스트{% endblock %}">
@@ -22,19 +22,53 @@
 <body>
 <header class="topbar">
   <a class="logo" href="{{ url_for('main.home') }}">💜 {{ site_name }}</a>
-  <a class="create-btn" href="{{ url_for('main.create') }}">+ 만들기</a>
+  <form action="{{ url_for('main.search') }}" method="get" class="top-search">
+    <input type="text" name="q" placeholder="🔍 테스트 검색 (예: 에겐, 궁합, 운세)" maxlength="50" value="{{ q or '' }}">
+    <button type="submit">검색</button>
+  </form>
+  <a class="create-btn" href="{{ url_for('main.create') }}">+ 테스트 만들기</a>
 </header>
 <nav class="catnav">
-  {% for c in categories %}
-  <a href="{{ url_for('main.category_list', category=c) }}">{{ c }}</a>
-  {% endfor %}
+  <a href="{{ url_for('main.home') }}">🏠 전체</a>
+  {% if category_counts %}
+    {% for c in category_counts %}
+    <a href="{{ url_for('main.category_list', category=c.name) }}">{{ c.emoji }} {{ c.name }}{% if c.count %} <b>{{ c.count }}</b>{% endif %}</a>
+    {% endfor %}
+  {% else %}
+    {% for c in categories %}<a href="{{ url_for('main.category_list', category=c) }}">{{ c }}</a>{% endfor %}
+  {% endif %}
 </nav>
 <main class="wrap">
   {% block content %}{% endblock %}
 </main>
 <footer class="footer">
-  <p>© {{ site_name }} · 문의: 이메일 준비 중 · <a href="{{ url_for('main.privacy') }}">개인정보처리방침</a></p>
-  <p class="muted">로그인 없이 이용 가능합니다. 테스트 결과는 재미로만 봐주세요.</p>
+  <div class="footer-grid">
+    <div>
+      <p class="footer-logo">💜 {{ site_name }}</p>
+      <p>이름만 넣으면 바로 결과 나오는<br>최애·아이돌 테스트 모음</p>
+      <p class="muted">로그인 없이 이용 가능합니다.<br>테스트 결과는 재미로만 봐주세요.</p>
+    </div>
+    <div>
+      <h4>인기 카테고리</h4>
+      {% if category_counts %}
+        {% for c in category_counts[:6] %}<a href="{{ url_for('main.category_list', category=c.name) }}">{{ c.emoji }} {{ c.name }}</a>{% endfor %}
+      {% endif %}
+    </div>
+    <div>
+      <h4>더 보기</h4>
+      {% if category_counts %}
+        {% for c in category_counts[6:] %}<a href="{{ url_for('main.category_list', category=c.name) }}">{{ c.emoji }} {{ c.name }}</a>{% endfor %}
+      {% endif %}
+      <a href="{{ url_for('main.create') }}">✏️ 테스트 만들기</a>
+    </div>
+    <div>
+      <h4>안내</h4>
+      <a href="{{ url_for('main.privacy') }}">개인정보처리방침</a>
+      <p class="muted">문의: 이메일 준비 중</p>
+      <p class="muted">결과를 캡처해서<br>덕친한테 공유해봐 📸</p>
+    </div>
+  </div>
+  <p class="copyright">© {{ site_name }} · choeaetest.cv</p>
 </footer>
 </body>
 </html>

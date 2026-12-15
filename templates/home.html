@@ -1,55 +1,101 @@
 {% extends "base.html" %}
+{% from "_cards.html" import card, rank_list %}
 {% block content %}
-{% if random_test %}
 <section class="hero">
-  <p class="eyebrow">오늘의 무작위 테스트</p>
-  <h1><a href="{{ url_for('main.test_detail', test_id=random_test.id) }}">{{ random_test.title }}</a></h1>
-  <p class="desc">{{ random_test.description }}</p>
-  <p class="meta">작성자 {{ random_test.author }} · 조회 {{ random_test.views }} · 결과 {{ result_count }}가지 · 👍 {{ random_test.likes }} 👎 {{ random_test.dislikes }}</p>
-  <form action="{{ url_for('main.play', test_id=random_test.id) }}" method="post" class="play-form">
-    <input type="text" name="name" placeholder="본인 이름을 넣어봐" maxlength="20" required>
-    <button type="submit">결과 보기</button>
-  </form>
-  <p><a href="{{ url_for('main.test_detail', test_id=random_test.id) }}">댓글 보기 →</a></p>
-</section>
-{% endif %}
-
-<div class="ad-slot">
-  {% if adsense %}
-    <!-- AdSense 승인 후 여기에 광고 코드 삽입 -->
-    <ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="LIST" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  {% else %}
-    <span>광고 자리 (AdSense 승인 후 광고가 표시됩니다)</span>
+  <div class="hero-copy">
+    <p class="eyebrow">💜 로그인 없이 · 이름만 넣으면 바로 결과</p>
+    <h1>최애랑 나,<br>오늘은 무슨 일이 생길까?</h1>
+    <p class="hero-desc">에겐·테토부터 궁합 점수, 오늘의 운세, 덕질 유형까지.<br>결과 캡처해서 덕친한테 공유하는 재미로 하는 테스트 모음이야.</p>
+    <div class="hero-tags">
+      <a href="{{ url_for('main.search', q='에겐') }}">#에겐테토</a>
+      <a href="{{ url_for('main.search', q='궁합') }}">#이름궁합</a>
+      <a href="{{ url_for('main.search', q='운세') }}">#오늘의운세</a>
+      <a href="{{ url_for('main.search', q='유형') }}">#덕질유형</a>
+      <a href="{{ url_for('main.create') }}">#내테스트만들기</a>
+    </div>
+    <div class="stats">
+      <div><b>{{ stats.tests }}</b><span>테스트</span></div>
+      <div><b>{{ stats.results }}</b><span>결과 문구</span></div>
+      <div><b>{{ stats.views }}</b><span>조회</span></div>
+      <div><b>{{ stats.likes }}</b><span>좋아요</span></div>
+      <div><b>{{ stats.comments }}</b><span>댓글</span></div>
+    </div>
+  </div>
+  {% if random_test %}
+  <div class="hero-card">
+    <p class="eyebrow">🎲 오늘의 무작위 테스트</p>
+    <a class="hero-thumb g{{ random_test.grad }}" href="{{ url_for('main.test_detail', test_id=random_test.id) }}"><span>{{ random_test.emoji }}</span></a>
+    <h2><a href="{{ url_for('main.test_detail', test_id=random_test.id) }}">{{ random_test.title }}</a></h2>
+    <p class="desc">{{ random_test.description }}</p>
+    <p class="meta">{{ random_test.category }} · 👀 {{ random_test.views }} · 🎲 결과 {{ random_test.result_count }}가지 · 👍 {{ random_test.likes }}</p>
+    <form action="{{ url_for('main.play', test_id=random_test.id) }}" method="post" class="play-form">
+      <input type="text" name="name" placeholder="본인 이름을 넣어봐" maxlength="20" required>
+      <button type="submit">결과 보기 →</button>
+    </form>
+    <p class="hero-links"><a href="{{ url_for('main.home') }}">🔀 다른 테스트 뽑기</a> · <a href="{{ url_for('main.test_detail', test_id=random_test.id) }}">💬 댓글 {{ random_test.comment_count }}개</a></p>
+  </div>
   {% endif %}
+</section>
+
+<section class="cat-tiles">
+  {% for c in category_counts %}
+  <a class="cat-tile" href="{{ url_for('main.category_list', category=c.name) }}">
+    <span class="cat-emoji">{{ c.emoji }}</span><b>{{ c.name }}</b><span class="meta">{{ c.count }}개</span>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>🔥 지금 뜨는 인기 테스트 TOP 10</h2><p class="meta">최근 24시간 조회 기준 · 많이 한 테스트부터 해봐</p></div></div>
+  {{ rank_list(popular) }}
+</section>
+
+{% for col in collections %}
+<section class="section">
+  <div class="section-head"><div><h2>{{ col.title }}</h2><p class="meta">{{ col.desc }}</p></div></div>
+  <div class="card-row">{% for t in col.tests %}{{ card(t) }}{% endfor %}</div>
+</section>
+{% endfor %}
+
+<section class="cta-band">
+  <div><h2>✏️ 나만의 테스트도 만들 수 있어</h2><p>제목이랑 결과 문구 10개만 적으면 끝. 로그인 없이 바로 만들어서 덕친한테 링크 보내봐.</p></div>
+  <a class="cta-btn" href="{{ url_for('main.create') }}">테스트 만들러 가기 →</a>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div><h2>🆕 새로 올라온 테스트</h2><p class="meta">따끈따끈한 신규 테스트부터 해봐</p></div>
+    <form action="{{ url_for('main.search') }}" method="get" class="search-form">
+      <input type="text" name="q" placeholder="테스트 검색" maxlength="50"><button type="submit">검색</button>
+    </form>
+  </div>
+  <div class="card-grid">{% for t in new_tests %}{{ card(t) }}{% else %}<p class="empty">아직 테스트가 없습니다.</p>{% endfor %}</div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>💜 전체 테스트 {{ all_tests|length }}개</h2><p class="meta">카드에서 이름만 넣으면 바로 결과가 나와</p></div></div>
+  <div class="card-grid">{% for t in all_tests %}{{ card(t) }}{% endfor %}</div>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>💬 최근 댓글</h2>
+    <ul class="mini-comments">
+      {% for c in recent_comments %}
+      <li><a href="{{ url_for('main.test_detail', test_id=c.test_id) }}"><b>{{ c.animal }} {{ c.nickname }}</b> · {{ c.test_title }}</a><p>{{ c.body }}</p></li>
+      {% else %}<li class="empty">아직 댓글이 없어. 테스트 하고 첫 댓글 남겨봐!</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>📌 이렇게 즐겨봐</h2>
+    <ol class="howto">
+      <li><b>테스트 고르기</b><span>인기 순위나 카테고리에서 마음에 드는 걸 골라</span></li>
+      <li><b>이름 넣기</b><span>로그인 없이 이름만 넣으면 바로 결과</span></li>
+      <li><b>결과 캡처·공유</b><span>이미지 저장해서 카톡·X·스레드로 덕친 소환</span></li>
+      <li><b>댓글 남기기</b><span>결과 자랑하고 다른 사람 결과도 구경해</span></li>
+      <li><b>직접 만들기</b><span>내 최애 전용 테스트 만들어서 링크 뿌리기</span></li>
+    </ol>
+  </section>
 </div>
-
-<section>
-  <h2>🔥 인기 테스트 (최근 24시간)</h2>
-  <ol class="rank">
-    {% for t in popular %}
-    <li><a href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a> <span class="meta">조회 {{ t.views }} · 24시간 {{ t.views24 }}</span></li>
-    {% else %}
-    <li>아직 테스트가 없습니다.</li>
-    {% endfor %}
-  </ol>
-</section>
-
-<section>
-  <h2>🆕 신규 테스트</h2>
-  <form action="{{ url_for('main.search') }}" method="get" class="search-form">
-    <input type="text" name="q" placeholder="테스트 검색" maxlength="50">
-    <button type="submit">검색</button>
-  </form>
-  <ul class="test-list">
-    {% for t in new_tests %}
-    <li>
-      <a href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a>
-      <span class="meta">{{ t.category }} · 조회 {{ t.views }} · 👍 {{ t.likes }}</span>
-      <p class="desc">{{ t.description }}</p>
-    </li>
-    {% else %}
-    <li>아직 테스트가 없습니다.</li>
-    {% endfor %}
-  </ul>
-</section>
+{% if adsense %}<div class="ad-slot"><ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="LIST" data-ad-format="auto" data-full-width-responsive="true"></ins></div>{% endif %}
 {% endblock %}

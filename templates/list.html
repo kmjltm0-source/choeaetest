@@ -1,23 +1,42 @@
 {% extends "base.html" %}
+{% from "_cards.html" import card, rank_list %}
 {% block title %}{{ heading }} — {{ site_name }}{% endblock %}
 {% block content %}
-<h1>{{ heading }}</h1>
-<ul class="test-list">
-  {% for t in tests %}
-  <li>
-    <a href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a>
-    <span class="meta">{{ t.category }} · 조회 {{ t.views }} · 👍 {{ t.likes }}</span>
-    <p class="desc">{{ t.description }}</p>
-  </li>
-  {% else %}
-  <li>해당 테스트가 없습니다.</li>
-  {% endfor %}
-</ul>
-<div class="ad-slot">
-  {% if adsense %}
-    <ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="LIST" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  {% else %}
-    <span>광고 자리 (AdSense 승인 후 광고가 표시됩니다)</span>
-  {% endif %}
-</div>
+<section class="page-hero">
+  <h1>{{ heading }}</h1>
+  <p>{{ subheading or '이름만 넣으면 바로 결과!' }}</p>
+  <form action="{{ url_for('main.search') }}" method="get" class="search-form wide">
+    <input type="text" name="q" placeholder="🔍 다른 테스트 검색 (예: 에겐, 궁합, 티켓팅)" maxlength="50" value="{{ q or '' }}">
+    <button type="submit">검색</button>
+  </form>
+  <div class="hero-tags dark">
+    {% for c in category_counts %}<a href="{{ url_for('main.category_list', category=c.name) }}">{{ c.emoji }} {{ c.name }} {{ c.count }}</a>{% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>테스트 {{ tests|length }}개</h2><p class="meta">카드에서 이름만 넣으면 바로 결과가 나와</p></div></div>
+  <div class="card-grid">
+    {% for t in tests %}{{ card(t) }}{% else %}
+    <div class="empty-box">
+      <p class="empty-emoji">🔍</p>
+      <h3>해당 테스트가 없어</h3>
+      <p class="desc">다른 검색어로 찾아보거나, 직접 만들어서 첫 테스트를 올려봐.</p>
+      <a class="cta-btn" href="{{ url_for('main.create') }}">✏️ 테스트 만들기</a>
+      <a class="cta-btn ghost" href="{{ url_for('main.home') }}">🏠 전체 테스트 보기</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>🔥 지금 뜨는 인기 테스트</h2><p class="meta">많이 한 테스트부터 해봐</p></div></div>
+  {{ rank_list(popular) }}
+</section>
+
+<section class="cta-band">
+  <div><h2>✏️ 찾는 테스트가 없으면 직접 만들어봐</h2><p>결과 문구 10개만 적으면 로그인 없이 바로 만들 수 있어.</p></div>
+  <a class="cta-btn" href="{{ url_for('main.create') }}">테스트 만들러 가기 →</a>
+</section>
+{% if adsense %}<div class="ad-slot"><ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="LIST" data-ad-format="auto" data-full-width-responsive="true"></ins></div>{% endif %}
 {% endblock %}
