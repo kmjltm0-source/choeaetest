@@ -1,0 +1,25 @@
+# Render Blueprint — 최애테스트 (choeaetest.cv)
+# Render 대시보드에서 "New +" → "Blueprint"로 이 저장소를 연결하면 아래 서비스가 그대로 만들어진다.
+# 환경변수 중 sync: false인 항목은 첫 배포 때 Render가 값을 직접 입력받는다.
+services:
+  - type: web
+    name: choeaetest
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app --bind 0.0.0.0:$PORT --workers 1 --timeout 60
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: ADSENSE_CLIENT_ID
+        sync: false
+      - key: ADSENSE_SLOT_RESULT
+        sync: false
+      - key: ADSENSE_SLOT_LIST
+        sync: false
+      - key: KAKAO_JS_KEY
+        sync: false

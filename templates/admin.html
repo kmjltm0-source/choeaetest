@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}관리자 — {{ site_name }}{% endblock %}
+{% block content %}
+<h1>🔧 관리자</h1>
+{% if login %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" class="play-form">
+    <input type="password" name="password" placeholder="관리자 비밀번호" required>
+    <button type="submit">로그인</button>
+  </form>
+{% else %}
+  <p><a href="{{ url_for('admin.logout') }}">로그아웃</a></p>
+  <h2>미처리 신고 {{ reports|length }}건</h2>
+  <ul class="admin-list">
+    {% for r in reports %}
+    <li>{{ r.target_type }} #{{ r.target_id }} — {{ r.reason or '(사유 없음)' }} · {{ r.created_at }}
+      <form action="{{ url_for('admin.handle_report', report_id=r.id) }}" method="post" style="display:inline"><button type="submit" class="mini">처리 완료</button></form>
+    </li>
+    {% else %}<li>미처리 신고가 없습니다.</li>{% endfor %}
+  </ul>
+  <h2>테스트 목록</h2>
+  <ul class="admin-list">
+    {% for t in tests %}
+    <li>{{ t.id }}. {{ t.title }} ({{ t.category }}) — 조회 {{ t.views }} · {% if t.visible %}공개{% else %}숨김{% endif %}
+      <form action="{{ url_for('admin.toggle_test', test_id=t.id) }}" method="post" style="display:inline"><button type="submit" class="mini">{% if t.visible %}숨기기{% else %}공개하기{% endif %}</button></form>
+      <form action="{{ url_for('admin.delete_test', test_id=t.id) }}" method="post" style="display:inline" onsubmit="return confirm('정말 삭제할까요?')"><button type="submit" class="mini">삭제</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  <h2>댓글 목록 (최근 100개)</h2>
+  <ul class="admin-list">
+    {% for c in comments %}
+    <li>#{{ c.id }} 테스트 {{ c.test_id }} · {{ c.animal }} {{ c.nickname }}: {{ c.body }} {% if not c.visible %}(숨김){% endif %} · 신고 {{ c.reports }}건
+      <form action="{{ url_for('admin.delete_comment', comment_id=c.id) }}" method="post" style="display:inline"><button type="submit" class="mini">삭제</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

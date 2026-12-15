@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+{% if random_test %}
+<section class="hero">
+  <p class="eyebrow">오늘의 무작위 테스트</p>
+  <h1><a href="{{ url_for('main.test_detail', test_id=random_test.id) }}">{{ random_test.title }}</a></h1>
+  <p class="desc">{{ random_test.description }}</p>
+  <p class="meta">작성자 {{ random_test.author }} · 조회 {{ random_test.views }} · 결과 {{ result_count }}가지 · 👍 {{ random_test.likes }} 👎 {{ random_test.dislikes }}</p>
+  <form action="{{ url_for('main.play', test_id=random_test.id) }}" method="post" class="play-form">
+    <input type="text" name="name" placeholder="본인 이름을 넣어봐" maxlength="20" required>
+    <button type="submit">결과 보기</button>
+  </form>
+  <p><a href="{{ url_for('main.test_detail', test_id=random_test.id) }}">댓글 보기 →</a></p>
+</section>
+{% endif %}
+
+<div class="ad-slot">
+  {% if adsense %}
+    <!-- AdSense 승인 후 여기에 광고 코드 삽입 -->
+    <ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="LIST" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  {% else %}
+    <span>광고 자리 (AdSense 승인 후 광고가 표시됩니다)</span>
+  {% endif %}
+</div>
+
+<section>
+  <h2>🔥 인기 테스트 (최근 24시간)</h2>
+  <ol class="rank">
+    {% for t in popular %}
+    <li><a href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a> <span class="meta">조회 {{ t.views }} · 24시간 {{ t.views24 }}</span></li>
+    {% else %}
+    <li>아직 테스트가 없습니다.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section>
+  <h2>🆕 신규 테스트</h2>
+  <form action="{{ url_for('main.search') }}" method="get" class="search-form">
+    <input type="text" name="q" placeholder="테스트 검색" maxlength="50">
+    <button type="submit">검색</button>
+  </form>
+  <ul class="test-list">
+    {% for t in new_tests %}
+    <li>
+      <a href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a>
+      <span class="meta">{{ t.category }} · 조회 {{ t.views }} · 👍 {{ t.likes }}</span>
+      <p class="desc">{{ t.description }}</p>
+    </li>
+    {% else %}
+    <li>아직 테스트가 없습니다.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

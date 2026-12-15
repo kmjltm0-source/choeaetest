@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}테스트 만들기 — {{ site_name }}{% endblock %}
+{% block content %}
+<h1>✏️ 테스트 만들기</h1>
+<p>로그인 없이 만들 수 있어요. 결과 문구는 한 줄에 하나씩, 10개 이상 적어주세요. 이름이 들어갈 자리에는 <code>{name}</code>을 쓰면 이용자 이름으로 바뀝니다.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form action="{{ url_for('main.create') }}" method="post" class="create-form">
+  <label>제목 <input type="text" name="title" maxlength="100" required value="{{ title or '' }}"></label>
+  <label>설명 <textarea name="description" rows="2" maxlength="500">{{ description or '' }}</textarea></label>
+  <label>카테고리
+    <select name="category">
+      {% for c in categories %}<option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>작성자 이름 <input type="text" name="author" maxlength="20" value="{{ author or '' }}" placeholder="익명"></label>
+  <label>결과 문구 (한 줄에 하나씩, 10개 이상)
+    <textarea name="results" rows="15" required placeholder="{name}아, 자니? 나 지금 연습 끝나고 집 가는데 네 생각나서.&#10;{name}아 내일 스케줄 끝나고 시간 돼? 밥 사줄게.">{{ results or '' }}</textarea>
+  </label>
+  <button type="submit">테스트 만들기</button>
+</form>
+{% endblock %}

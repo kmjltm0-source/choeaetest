@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} — {{ site_name }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<ul class="test-list">
+  {% for t in tests %}
+  <li>
+    <a href="{{ url_for('main.test_detail', test_id=t.id) }}">{{ t.title }}</a>
+    <span class="meta">{{ t.category }} · 조회 {{ t.views }} · 👍 {{ t.likes }}</span>
+    <p class="desc">{{ t.description }}</p>
+  </li>
+  {% else %}
+  <li>해당 테스트가 없습니다.</li>
+  {% endfor %}
+</ul>
+<div class="ad-slot">
+  {% if adsense %}
+    <ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense }}" data-ad-slot="LIST" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  {% else %}
+    <span>광고 자리 (AdSense 승인 후 광고가 표시됩니다)</span>
+  {% endif %}
+</div>
+{% endblock %}

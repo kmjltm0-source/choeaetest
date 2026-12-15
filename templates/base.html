@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site_name }} — 최애·아이돌 테스트{% endblock %}</title>
+<meta name="description" content="{% block og_desc %}이름만 넣으면 바로 결과! 최애·아이돌 테스트 모음{% endblock %}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:title" content="{% block og_title %}{{ site_name }} — 최애·아이돌 테스트{% endblock %}">
+<meta property="og:description" content="{{ self.og_desc() }}">
+<meta property="og:url" content="{{ request.url }}">
+<meta property="og:image" content="{{ url_for('static', filename='og.png', _external=True) }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ self.og_title() }}">
+<meta name="twitter:description" content="{{ self.og_desc() }}">
+<meta name="twitter:image" content="{{ url_for('static', filename='og.png', _external=True) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="{{ url_for('main.home') }}">💜 {{ site_name }}</a>
+  <a class="create-btn" href="{{ url_for('main.create') }}">+ 만들기</a>
+</header>
+<nav class="catnav">
+  {% for c in categories %}
+  <a href="{{ url_for('main.category_list', category=c) }}">{{ c }}</a>
+  {% endfor %}
+</nav>
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <p>© {{ site_name }} · 문의: 이메일 준비 중 · <a href="{{ url_for('main.privacy') }}">개인정보처리방침</a></p>
+  <p class="muted">로그인 없이 이용 가능합니다. 테스트 결과는 재미로만 봐주세요.</p>
+</footer>
+</body>
+</html>
